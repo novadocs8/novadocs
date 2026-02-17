@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Cinematic Login</title>
+    <style>
+        /* [1. BASE SETUP] */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            height: 100vh; background-color: #010101;
+            display: flex; justify-content: center; align-items: center;
+            font-family: 'Inter', -apple-system, sans-serif; overflow: hidden;
+            transition: background 0.05s;
+        }
+        body.light-on {
+            background-color: #080808;
+            background-image: radial-gradient(circle at 20% 30%, #121212 0%, #010101 100%);
+        }
+
+        /* [2. REALISTIC DIM FLICKER] */
+        @keyframes realisticFlicker {
+            0%, 15%, 30%, 31%, 35%, 45%, 100% { filter: brightness(0.2); }
+            20%, 33%, 40% { filter: brightness(0.6) drop-shadow(0 0 15px rgba(255, 180, 0, 0.4)); }
+            32%, 42% { filter: brightness(0.8) drop-shadow(0 0 20px rgba(255, 180, 0, 0.6)); }
+        }
+        .lamp-image-initial { animation: realisticFlicker 1.5s infinite; }
+
+        /* [3. LAMP & BEAM] */
+        .lamp-container {
+            position: absolute; top: -20px; left: 10%; width: 140px;
+            cursor: pointer; z-index: 1000; transform-origin: top center;
+        }
+        .lamp-image { width: 100%; transition: filter 0.05s ease; }
+        body.light-on .lamp-image { 
+            animation: none; 
+            filter: brightness(1.4) drop-shadow(0 0 40px rgba(255, 180, 0, 0.7)) !important; 
+        }
+        .light-beam {
+            position: absolute; top: 140px; left: 50%; transform: translateX(-50%);
+            width: 400px; height: 700px;
+            background: conic-gradient(from 150deg at 50% 0%, rgba(255, 180, 0, 0.1), transparent 60deg);
+            filter: blur(40px); opacity: 0; transition: opacity 0.05s; pointer-events: none;
+        }
+        body.light-on .light-beam { opacity: 1; }
+
+        /* [4. SIMPLE & CLEAN BOX DESIGN] */
+        .card-container {
+            width: 340px; opacity: 0; z-index: 500;
+            transform: scale(0.95); pointer-events: none;
+            transition: all 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        body.light-on .card-container { opacity: 1; transform: scale(1); pointer-events: auto; }
+
+        .card-slide-up {
+            transform: translateY(-120vh) scale(0.8) !important;
+            opacity: 0 !important;
+            transition: transform 0.7s cubic-bezier(0.7, 0, 0.3, 1), opacity 0.4s ease !important;
+        }
+
+        .form-card {
+            background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 20px;
+            padding: 40px 30px; color: #fff; box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+
+        .form-content { position: absolute; width: calc(100% - 60px); opacity: 0; visibility: hidden; transition: 0.3s; }
+        .form-content.active { position: relative; width: 100%; opacity: 1; visibility: visible; }
+        
+        h2 { margin-bottom: 25px; color: #ffb400; font-size: 20px; font-weight: 500; text-align: center; letter-spacing: 1px; }
+        
+        input {
+            width: 100%; padding: 12px 15px; margin-bottom: 12px; background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #fff; outline: none;
+            font-size: 14px; transition: 0.3s;
+        }
+        input:focus { border-color: rgba(255, 180, 0, 0.5); background: rgba(255,255,255,0.08); }
+        
+        .main-btn {
+            width: 100%; padding: 12px; background: #ffb400; border: none; border-radius: 8px;
+            font-weight: 600; font-size: 14px; cursor: pointer; transition: 0.3s; margin-top: 10px; color: #000;
+        }
+        .main-btn:hover { background: #ffc845; transform: translateY(-1px); }
+
+        .bottom-links {
+            margin-top: 25px; text-align: center; font-size: 12px; color: #777;
+            padding-top: 15px; border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .bottom-links p { margin-bottom: 8px; }
+        .bottom-links span { color: #ffb400; cursor: pointer; transition: 0.2s; }
+        .bottom-links span:hover { text-decoration: underline; }
+
+        /* [5. EFFECTS - DUST & SHAKE] */
+        @keyframes floorShake {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(-2px, 1px); }
+            75% { transform: translate(2px, -1px); }
+        }
+        .ground-vibrate { animation: floorShake 0.1s infinite; }
+
+        @keyframes lampSwing {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(2deg); }
+        }
+        .swing-active { animation: lampSwing 1.5s ease-in-out infinite; }
+
+        .cursor-glow {
+            width: 200px; height: 200px; background: radial-gradient(circle, rgba(255, 180, 0, 0.05) 0%, transparent 70%);
+            border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; transform: translate(-50%, -50%);
+        }
+        .dust-particle {
+            position: fixed; background: rgba(255, 255, 255, 0.1); border-radius: 50%;
+            pointer-events: none; z-index: 1; animation: floatParticle 10s linear infinite;
+        }
+        @keyframes floatParticle { 
+            0% { transform: translateY(0); opacity: 0; } 
+            50% { opacity: 0.3; }
+            100% { transform: translateY(-100vh); opacity: 0; } 
+        }
+    </style>
+</head>
+<body id="page">
+
+    <div class="lamp-container" id="lamp" onclick="manualToggle()">
+        <img src="lamp.png" alt="Lamp" class="lamp-image lamp-image-initial" id="lampImg">
+        <div class="light-beam"></div>
+    </div>
+
+    <div class="card-container" id="card">
+        <div class="form-card">
+            
+            <div id="login-form" class="form-content active">
+                <h2>Login</h2>
+                <input type="text" placeholder="Username">
+                <input type="password" placeholder="Password">
+                <button class="main-btn" onclick="handleLogin()">Sign In</button>
+                <div class="bottom-links">
+                    <p>Forgot password? <span onclick="smoothSwitch('forgot')">Reset</span></p>
+                    <p>New here? <span onclick="smoothSwitch('register')">Create Account</span></p>
+                </div>
+            </div>
+
+            <div id="register-form" class="form-content">
+                <h2>Register</h2>
+                <input type="text" placeholder="Full Name">
+                <input type="email" placeholder="Email">
+                <button class="main-btn">Sign Up</button>
+                <div class="bottom-links">
+                    <p>Already have an account? <span onclick="smoothSwitch('login')">Login</span></p>
+                </div>
+            </div>
+
+            <div id="forgot-form" class="form-content">
+                <h2>Reset Password</h2>
+                <input type="email" placeholder="Enter Email">
+                <button class="main-btn">Send Link</button>
+                <div class="bottom-links">
+                    <p>Back to <span onclick="smoothSwitch('login')">Login</span></p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const body = document.getElementById('page');
+        const lamp = document.getElementById('lamp');
+        const lampImg = document.getElementById('lampImg');
+        const card = document.getElementById('card');
+
+        function manualToggle() {
+            body.classList.toggle('light-on');
+            if(body.classList.contains('light-on')) {
+                lampImg.classList.remove('lamp-image-initial');
+            } else {
+                lampImg.classList.add('lamp-image-initial');
+            }
+        }
+
+        async function smoothSwitch(target) {
+            body.classList.add('ground-vibrate');
+            lamp.classList.add('swing-active');
+
+            for (let i = 0; i < 6; i++) {
+                body.classList.toggle('light-on');
+                await new Promise(r => setTimeout(r, 30));
+            }
+            body.classList.remove('light-on');
+            lampImg.classList.add('lamp-image-initial');
+
+            setTimeout(() => {
+                document.querySelectorAll('.form-content').forEach(f => f.classList.remove('active'));
+                document.getElementById(target + '-form').classList.add('active');
+                
+                setTimeout(() => {
+                    body.classList.add('light-on');
+                    lampImg.classList.remove('lamp-image-initial');
+                    body.classList.remove('ground-vibrate');
+                    setTimeout(() => lamp.classList.remove('swing-active'), 1000);
+                }, 150);
+            }, 300);
+        }
+
+        async function handleLogin() {
+            for (let i = 0; i < 8; i++) {
+                body.classList.toggle('light-on');
+                await new Promise(r => setTimeout(r, 20));
+            }
+            card.classList.add('card-slide-up');
+            body.classList.remove('light-on');
+            setTimeout(() => { window.location.href = "dashboard.html"; }, 500); 
+        }
+
+        // Mouse Glow
+        const glow = document.createElement('div');
+        glow.className = 'cursor-glow';
+        document.body.appendChild(glow);
+        document.addEventListener('mousemove', (e) => {
+            glow.style.left = e.clientX + 'px'; glow.style.top = e.clientY + 'px';
+        });
+
+        // Dust
+        for (let i = 0; i < 25; i++) {
+            const p = document.createElement('div');
+            p.className = 'dust-particle';
+            p.style.width = Math.random() * 2 + 'px'; 
+            p.style.height = p.style.width;
+            p.style.left = Math.random() * 100 + 'vw'; 
+            p.style.top = Math.random() * 100 + 'vh';
+            p.style.animationDelay = Math.random() * 10 + 's';
+            document.body.appendChild(p);
+        }
+    </script>
+</body>
+</html>
