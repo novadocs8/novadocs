@@ -3,233 +3,222 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simple Cinematic Login</title>
+    <title>NovaDocs | The Digital Archive</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Noto+Sans+Sinhala:wght@400;700&display=swap" rel="stylesheet">
     <style>
-        /* [1. BASE SETUP] */
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            height: 100vh; background-color: #010101;
-            display: flex; justify-content: center; align-items: center;
-            font-family: 'Inter', -apple-system, sans-serif; overflow: hidden;
-            transition: background 0.05s;
-        }
-        body.light-on {
-            background-color: #080808;
-            background-image: radial-gradient(circle at 20% 30%, #121212 0%, #010101 100%);
-        }
-
-        /* [2. REALISTIC DIM FLICKER] */
-        @keyframes realisticFlicker {
-            0%, 15%, 30%, 31%, 35%, 45%, 100% { filter: brightness(0.2); }
-            20%, 33%, 40% { filter: brightness(0.6) drop-shadow(0 0 15px rgba(255, 180, 0, 0.4)); }
-            32%, 42% { filter: brightness(0.8) drop-shadow(0 0 20px rgba(255, 180, 0, 0.6)); }
-        }
-        .lamp-image-initial { animation: realisticFlicker 1.5s infinite; }
-
-        /* [3. LAMP & BEAM] */
-        .lamp-container {
-            position: absolute; top: -20px; left: 10%; width: 140px;
-            cursor: pointer; z-index: 1000; transform-origin: top center;
-        }
-        .lamp-image { width: 100%; transition: filter 0.05s ease; }
-        body.light-on .lamp-image { 
-            animation: none; 
-            filter: brightness(1.4) drop-shadow(0 0 40px rgba(255, 180, 0, 0.7)) !important; 
-        }
-        .light-beam {
-            position: absolute; top: 140px; left: 50%; transform: translateX(-50%);
-            width: 400px; height: 700px;
-            background: conic-gradient(from 150deg at 50% 0%, rgba(255, 180, 0, 0.1), transparent 60deg);
-            filter: blur(40px); opacity: 0; transition: opacity 0.05s; pointer-events: none;
-        }
-        body.light-on .light-beam { opacity: 1; }
-
-        /* [4. SIMPLE & CLEAN BOX DESIGN] */
-        .card-container {
-            width: 340px; opacity: 0; z-index: 500;
-            transform: scale(0.95); pointer-events: none;
-            transition: all 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
-        }
-        body.light-on .card-container { opacity: 1; transform: scale(1); pointer-events: auto; }
-
-        .card-slide-up {
-            transform: translateY(-120vh) scale(0.8) !important;
-            opacity: 0 !important;
-            transition: transform 0.7s cubic-bezier(0.7, 0, 0.3, 1), opacity 0.4s ease !important;
-        }
-
-        .form-card {
-            background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(30px);
-            border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 20px;
-            padding: 40px 30px; color: #fff; box-shadow: 0 25px 50px rgba(0,0,0,0.5);
-        }
-
-        .form-content { position: absolute; width: calc(100% - 60px); opacity: 0; visibility: hidden; transition: 0.3s; }
-        .form-content.active { position: relative; width: 100%; opacity: 1; visibility: visible; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', 'Noto Sans Sinhala', sans-serif; }
         
-        h2 { margin-bottom: 25px; color: #ffb400; font-size: 20px; font-weight: 500; text-align: center; letter-spacing: 1px; }
-        
-        input {
-            width: 100%; padding: 12px 15px; margin-bottom: 12px; background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #fff; outline: none;
-            font-size: 14px; transition: 0.3s;
+        body { 
+            background: #010101; color: white; height: 100vh; overflow: hidden; 
+            display: flex; align-items: center; justify-content: center; position: relative; 
         }
-        input:focus { border-color: rgba(255, 180, 0, 0.5); background: rgba(255,255,255,0.08); }
-        
-        .main-btn {
-            width: 100%; padding: 12px; background: #ffb400; border: none; border-radius: 8px;
-            font-weight: 600; font-size: 14px; cursor: pointer; transition: 0.3s; margin-top: 10px; color: #000;
-        }
-        .main-btn:hover { background: #ffc845; transform: translateY(-1px); }
 
-        .bottom-links {
-            margin-top: 25px; text-align: center; font-size: 12px; color: #777;
-            padding-top: 15px; border-top: 1px solid rgba(255, 255, 255, 0.05);
+        /* [NEW PAGE TRANSITION ANIMATION] */
+        .page-wrapper {
+            width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+            opacity: 0; transform: translateY(20px);
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        .bottom-links p { margin-bottom: 8px; }
-        .bottom-links span { color: #ffb400; cursor: pointer; transition: 0.2s; }
-        .bottom-links span:hover { text-decoration: underline; }
+        .page-wrapper.visible { opacity: 1; transform: translateY(0); }
+        .page-wrapper.exit { opacity: 0; transform: translateY(-30px); filter: blur(10px); }
 
-        /* [5. EFFECTS - DUST & SHAKE] */
-        @keyframes floorShake {
-            0%, 100% { transform: translate(0, 0); }
-            25% { transform: translate(-2px, 1px); }
-            75% { transform: translate(2px, -1px); }
-        }
-        .ground-vibrate { animation: floorShake 0.1s infinite; }
+        .dust { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+        .particle { position: absolute; background: rgba(255, 255, 255, 0.2); border-radius: 50%; animation: moveDust linear infinite; }
+        @keyframes moveDust { from { transform: translateY(100vh) translateX(0); opacity: 0; } 50% { opacity: 0.4; } to { transform: translateY(-10vh) translateX(50px); opacity: 0; } }
 
-        @keyframes lampSwing {
-            0%, 100% { transform: rotate(0deg); }
-            50% { transform: rotate(2deg); }
+        /* [NEW AUTH BUTTONS - LEFT CORNER] */
+        .auth-nav { position: absolute; top: 30px; left: 40px; display: flex; gap: 12px; z-index: 25; }
+        .auth-btn { 
+            color: #fff; text-decoration: none; font-size: 11px; font-weight: 800; 
+            letter-spacing: 1px; padding: 8px 18px; border-radius: 50px; 
+            border: 1px solid rgba(255,255,255,0.15); transition: 0.3s;
+            background: rgba(255,255,255,0.02);
         }
-        .swing-active { animation: lampSwing 1.5s ease-in-out infinite; }
+        .auth-btn:hover { border-color: #ffb400; color: #ffb400; background: rgba(255,180,0,0.05); }
+        .auth-btn.register { background: #ffb400; color: #000; border-color: #ffb400; }
+        .auth-btn.register:hover { background: #ffc842; color: #000; box-shadow: 0 5px 15px rgba(255,180,0,0.3); }
 
-        .cursor-glow {
-            width: 200px; height: 200px; background: radial-gradient(circle, rgba(255, 180, 0, 0.05) 0%, transparent 70%);
-            border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; transform: translate(-50%, -50%);
+        .main-container {
+            width: 90%; max-width: 1100px; height: 85vh;
+            background: rgba(255, 255, 255, 0.02); backdrop-filter: blur(40px);
+            border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 40px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 40px; z-index: 10; position: relative; text-align: center;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.5);
         }
-        .dust-particle {
-            position: fixed; background: rgba(255, 255, 255, 0.1); border-radius: 50%;
-            pointer-events: none; z-index: 1; animation: floatParticle 10s linear infinite;
+
+        .lang-toggle { position: absolute; top: 30px; right: 40px; display: flex; gap: 10px; z-index: 20; }
+        .lang-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 6px 16px; border-radius: 50px; cursor: pointer; font-size: 12px; transition: 0.3s; }
+        .lang-btn.active { background: #ffb400; color: #000; font-weight: bold; border-color: #ffb400; }
+
+        h1 { font-size: clamp(40px, 8vw, 75px); font-weight: 800; letter-spacing: -3px; margin-bottom: 10px; }
+        h1 span { color: #ffb400; }
+        p.tagline { color: #888; font-size: 18px; margin-bottom: 40px; max-width: 600px; min-height: 54px; }
+
+        .btn-box { margin-bottom: 50px; }
+        .btn-main { 
+            display: inline-block; padding: 18px 60px; border-radius: 50px; 
+            text-decoration: none; font-weight: 800; font-size: 16px; transition: 0.4s; 
+            background: #ffb400; color: #000; box-shadow: 0 10px 30px rgba(255, 180, 0, 0.2);
+            border: none; cursor: pointer;
         }
-        @keyframes floatParticle { 
-            0% { transform: translateY(0); opacity: 0; } 
-            50% { opacity: 0.3; }
-            100% { transform: translateY(-100vh); opacity: 0; } 
+        .btn-main:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(255, 180, 0, 0.4); background: #ffc842; }
+
+        .footer-info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 35px; width: 100%; }
+        .info-item h3 { color: #ffb400; font-size: 13px; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 1px; }
+        .info-item p { color: #555; font-size: 12px; line-height: 1.5; }
+
+        @media (max-width: 768px) {
+            .main-container { height: auto; padding: 60px 20px; }
+            .footer-info { grid-template-columns: 1fr; }
+            .auth-nav { top: 20px; left: 20px; }
+            .lang-toggle { top: 20px; right: 20px; }
+        }
+/* [MOBILE-ONLY OPTIMIZATION] */
+        @media (max-width: 768px) {
+            body { 
+                overflow-y: auto; /* මොබයිල් එකේදී scroll කරන්න පුළුවන් වෙනවා */
+                height: auto;
+                min-height: 100vh;
+                padding: 40px 0;
+            }
+
+            .main-container {
+                width: 92%;
+                height: auto; /* හිර වෙන්නේ නැතුව content එකට අනුව ලොකු වෙනවා */
+                padding: 60px 20px 40px 20px;
+                border-radius: 30px;
+                margin-top: 50px; /* උඩ buttons වලට ඉඩ */
+            }
+
+            /* Buttons දෙපැත්තට ලස්සනට සෙට් කරනවා */
+            .auth-nav {
+                top: 20px;
+                left: 15px;
+                gap: 8px;
+            }
+            .lang-toggle {
+                top: 20px;
+                right: 15px;
+            }
+
+            .auth-btn, .lang-btn {
+                padding: 6px 12px;
+                font-size: 10px;
+            }
+
+            /* අකුරු වල ප්‍රමාණය පේජ් එකට මැච් වෙන්න හදනවා */
+            h1 {
+                font-size: 45px;
+                letter-spacing: -2px;
+                line-height: 1;
+                margin-top: 20px;
+            }
+
+            p.tagline {
+                font-size: 14px;
+                margin-bottom: 30px;
+                line-height: 1.6;
+            }
+
+            .btn-main {
+                width: 100%; /* මොබයිල් එකේදී බටන් එක ලොකුවට තියෙද්දී ලස්සනයි */
+                padding: 16px 30px;
+                font-size: 14px;
+            }
+
+            /* යට තියෙන info boxes එක යට එක ලස්සනට පේළියට එනවා */
+            .footer-info {
+                grid-template-columns: 1fr;
+                gap: 25px;
+                text-align: center;
+                margin-top: 30px;
+            }
+
+            .info-item h3 {
+                font-size: 12px;
+            }
+
+            .info-item p {
+                font-size: 11px;
+                max-width: 100%;
+            }
         }
     </style>
 </head>
-<body id="page">
+<body>
+    <div class="dust" id="dust-container"></div>
 
-    <div class="lamp-container" id="lamp" onclick="manualToggle()">
-        <img src="lamp.png" alt="Lamp" class="lamp-image lamp-image-initial" id="lampImg">
-        <div class="light-beam"></div>
-    </div>
-
-    <div class="card-container" id="card">
-        <div class="form-card">
+    <div class="page-wrapper" id="wrapper">
+        <div class="main-container">
             
-            <div id="login-form" class="form-content active">
-                <h2>Login</h2>
-                <input type="text" placeholder="Username">
-                <input type="password" placeholder="Password">
-                <button class="main-btn" onclick="handleLogin()">Sign In</button>
-                <div class="bottom-links">
-                    <p>Forgot password? <span onclick="smoothSwitch('forgot')">Reset</span></p>
-                    <p>New here? <span onclick="smoothSwitch('register')">Create Account</span></p>
-                </div>
+            <div class="auth-nav">
+                <a href="login.html" class="auth-btn">LOGIN</a>
+                <a href="register.html" class="auth-btn register">REGISTER</a>
             </div>
 
-            <div id="register-form" class="form-content">
-                <h2>Register</h2>
-                <input type="text" placeholder="Full Name">
-                <input type="email" placeholder="Email">
-                <button class="main-btn">Sign Up</button>
-                <div class="bottom-links">
-                    <p>Already have an account? <span onclick="smoothSwitch('login')">Login</span></p>
-                </div>
+            <div class="lang-toggle">
+                <button class="lang-btn" id="enBtn" onclick="changeLang('en')">EN</button>
+                <button class="lang-btn" id="siBtn" onclick="changeLang('si')">සිංහල</button>
             </div>
 
-            <div id="forgot-form" class="form-content">
-                <h2>Reset Password</h2>
-                <input type="email" placeholder="Enter Email">
-                <button class="main-btn">Send Link</button>
-                <div class="bottom-links">
-                    <p>Back to <span onclick="smoothSwitch('login')">Login</span></p>
-                </div>
+            <h1>NOVA<span>DOCS</span></h1>
+            <p class="tagline" id="tagline"></p>
+
+            <div class="btn-box">
+                <a href="javascript:void(0)" onclick="navigateTo('dashboard.html')" class="btn-main" id="btnExplore">EXPLORE</a>
             </div>
 
+            <div class="footer-info">
+                <div class="info-item"><h3 id="h1"></h3><p id="p1"></p></div>
+                <div class="info-item"><h3 id="h2"></h3><p id="p2"></p></div>
+                <div class="info-item"><h3 id="h3"></h3><p id="p3"></p></div>
+            </div>
         </div>
     </div>
 
     <script>
-        const body = document.getElementById('page');
-        const lamp = document.getElementById('lamp');
-        const lampImg = document.getElementById('lampImg');
-        const card = document.getElementById('card');
+        const translations = {
+            en: { tagline: "Empowering Sri Lankan students with the most comprehensive past paper archive.", btnExplore: "EXPLORE ARCHIVE", h1: "The Mission", p1: "We provide free, high-quality academic resources to every student across Sri Lanka.", h2: "Cloud Powered", p2: "High-speed cloud servers ensure your downloads are ready in a heartbeat.", h3: "Stay Ahead", p3: "Weekly updates with latest term tests and G.C.E. papers to keep you prepared." },
+            si: { tagline: "ශ්‍රී ලාංකේය සිසුන් වෙනුවෙන් වඩාත්ම පුළුල් පසුගිය ප්‍රශ්න පත්‍ර එකතුව.", btnExplore: "ඇතුල් වන්න", h1: "අපගේ අරමුණ", p1: "දිවයින පුරා සිටින සිසුන්ට උසස් තත්ත්වයේ අධ්‍යාපනික සම්පත් නොමිලේ ලබා දීම.", h2: "Cloud තාක්ෂණය", p2: "ඉතා වේගවත් සර්වර් හරහා ඔබට අවශ්‍ය පත්‍රිකා ක්ෂණිකව බාගත හැක.", h3: "යාවත්කාලීන වන්න", p3: "නවතම ප්‍රශ්න පත්‍ර සමඟින් සෑම සතියකම අප යාවත්කාලීන වේ." }
+        };
 
-        function manualToggle() {
-            body.classList.toggle('light-on');
-            if(body.classList.contains('light-on')) {
-                lampImg.classList.remove('lamp-image-initial');
-            } else {
-                lampImg.classList.add('lamp-image-initial');
-            }
+        function changeLang(lang) {
+            localStorage.setItem('selectedLang', lang);
+            applyLanguage();
         }
 
-        async function smoothSwitch(target) {
-            body.classList.add('ground-vibrate');
-            lamp.classList.add('swing-active');
+        function applyLanguage() {
+            const lang = localStorage.getItem('selectedLang') || 'en';
+            document.getElementById('enBtn').classList.toggle('active', lang === 'en');
+            document.getElementById('siBtn').classList.toggle('active', lang === 'si');
+            const data = translations[lang];
+            Object.keys(data).forEach(key => { if(document.getElementById(key)) document.getElementById(key).innerText = data[key]; });
+        }
 
-            for (let i = 0; i < 6; i++) {
-                body.classList.toggle('light-on');
-                await new Promise(r => setTimeout(r, 30));
-            }
-            body.classList.remove('light-on');
-            lampImg.classList.add('lamp-image-initial');
+        function navigateTo(url) {
+            document.getElementById('wrapper').classList.add('exit');
+            setTimeout(() => { window.location.href = url; }, 600);
+        }
 
+        window.onload = () => {
+            applyLanguage();
             setTimeout(() => {
-                document.querySelectorAll('.form-content').forEach(f => f.classList.remove('active'));
-                document.getElementById(target + '-form').classList.add('active');
-                
-                setTimeout(() => {
-                    body.classList.add('light-on');
-                    lampImg.classList.remove('lamp-image-initial');
-                    body.classList.remove('ground-vibrate');
-                    setTimeout(() => lamp.classList.remove('swing-active'), 1000);
-                }, 150);
-            }, 300);
-        }
+                document.getElementById('wrapper').classList.add('visible');
+            }, 100);
 
-        async function handleLogin() {
-            for (let i = 0; i < 8; i++) {
-                body.classList.toggle('light-on');
-                await new Promise(r => setTimeout(r, 20));
+            const container = document.getElementById('dust-container');
+            for (let i = 0; i < 40; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                const size = Math.random() * 2 + 'px';
+                p.style.width = size; p.style.height = size;
+                p.style.left = Math.random() * 100 + 'vw';
+                p.style.animationDuration = (Math.random() * 10 + 5) + 's';
+                p.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(p);
             }
-            card.classList.add('card-slide-up');
-            body.classList.remove('light-on');
-            setTimeout(() => { window.location.href = "dashboard.html"; }, 500); 
-        }
-
-        // Mouse Glow
-        const glow = document.createElement('div');
-        glow.className = 'cursor-glow';
-        document.body.appendChild(glow);
-        document.addEventListener('mousemove', (e) => {
-            glow.style.left = e.clientX + 'px'; glow.style.top = e.clientY + 'px';
-        });
-
-        // Dust
-        for (let i = 0; i < 25; i++) {
-            const p = document.createElement('div');
-            p.className = 'dust-particle';
-            p.style.width = Math.random() * 2 + 'px'; 
-            p.style.height = p.style.width;
-            p.style.left = Math.random() * 100 + 'vw'; 
-            p.style.top = Math.random() * 100 + 'vh';
-            p.style.animationDelay = Math.random() * 10 + 's';
-            document.body.appendChild(p);
-        }
+        };
     </script>
 </body>
 </html>
