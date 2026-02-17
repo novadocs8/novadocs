@@ -3,327 +3,193 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NovaDocs | Study Archive</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Noto+Sans+Sinhala:wght@400;700&display=swap" rel="stylesheet">
+    <title>NovaDocs | Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&family=Noto+Sans+Sinhala:wght@400;700&display=swap" rel="stylesheet">
     <style>
-        /* --- GLOBAL & CREATIVE EFFECTS --- */
+        :root { --primary: #ffb400; --bg: #020202; }
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', 'Noto Sans Sinhala', sans-serif; }
-        body { height: 100vh; background-color: #020202; overflow: hidden; display: flex; justify-content: center; align-items: center; color: white; }
-        body::before { content: ""; position: absolute; width: 100%; height: 100%; background: radial-gradient(circle at center, #111 0%, #000 100%); z-index: -1; }
+        
+        body { background: var(--bg); color: white; height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 
-        /* --- DASHBOARD LAYOUT --- */
-        .dashboard-container {
-            width: 95%; max-width: 1400px; height: 90vh; 
-            background: rgba(255, 255, 255, 0.02); backdrop-filter: blur(40px);
-            border-radius: 30px; border: 1px solid rgba(255, 255, 255, 0.08);
-            display: flex; z-index: 10; overflow: hidden; box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        /* [ANIMATION STATES] */
+        .page-wrapper {
+            width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+            opacity: 0; 
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        /* --- SIDEBAR --- */
-        .sidebar { width: 280px; border-right: 1px solid rgba(255, 255, 255, 0.05); padding: 40px 25px; display: flex; flex-direction: column; background: rgba(0,0,0,0.2); }
-        .sidebar h2 { color: #ffb400; font-size: 24px; margin-bottom: 25px; letter-spacing: 2px; font-weight: 800; text-align: center; }
-        .sidebar h2 span { color: #fff; }
-
-        /* Language Toggle */
-        .lang-switch { display: flex; background: rgba(255,255,255,0.05); border-radius: 12px; padding: 5px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.05); }
-        .lang-btn { flex: 1; text-align: center; padding: 10px; font-size: 12px; color: #888; cursor: pointer; border-radius: 9px; transition: 0.3s; font-weight: 600; }
-        .lang-btn.active { background: #ffb400; color: #000; }
-
-        /* Admin Toggle */
-        .admin-switch { margin-bottom: 30px; display: flex; align-items: center; justify-content: space-between; padding: 12px 15px; background: rgba(255,0,0,0.1); border: 1px solid rgba(255,0,0,0.2); border-radius: 12px; cursor: pointer; transition: 0.3s; }
-        .admin-switch.active { background: rgba(255,0,0,0.3); border-color: red; }
-        .admin-switch p { font-size: 12px; color: #ff6b6b; font-weight: bold; }
-
-        .nav-item { color: #888; padding: 15px 20px; font-size: 14px; cursor: pointer; transition: 0.3s; border-radius: 14px; margin-bottom: 8px; font-weight: 500; }
-        .nav-item:hover, .nav-item.active { background: rgba(255, 180, 0, 0.1); color: #ffb400; font-weight: 600; }
-
-        /* --- MAIN CONTENT --- */
-        .main { flex-grow: 1; padding: 50px; overflow-y: auto; scrollbar-width: none; position: relative; }
-        .main::-webkit-scrollbar { display: none; }
+        /* 1. Index එකේ ඉඳන් එද්දී Slide Up වෙන්න */
+        .page-wrapper.from-bottom { transform: translateY(40px); }
         
-        .content-wrap { animation: pageTransition 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
-        @keyframes pageTransition { from { opacity: 0; transform: translateY(20px); filter: blur(5px); } to { opacity: 1; transform: translateY(0); filter: blur(0); } }
+        /* 2. AL/OL වල ඉඳන් ආපහු එද්දී Slide Right වෙන්න */
+        .page-wrapper.from-left { transform: translateX(-50px); }
 
-        .breadcrumb { font-size: 11px; color: #ffb400; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 2px; font-weight: 600; }
-        .main h1 { font-size: 34px; font-weight: 800; margin-bottom: 40px; text-align: center; color: #fff; }
+        .page-wrapper.visible { opacity: 1; transform: translate(0, 0); }
 
-        /* --- GRID & CARDS --- */
-        .selection-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
-        .select-card { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); padding: 30px 20px; text-align: center; border-radius: 20px; cursor: pointer; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; overflow: hidden; }
-        .select-card::before { content: ""; position: absolute; top: 0; left: -100%; width: 50%; height: 100%; background: linear-gradient(to right, transparent, rgba(255,180,0,0.1), transparent); transform: skewX(-20deg); transition: 0.5s; }
-        .select-card:hover::before { left: 150%; }
-        .select-card:hover { border-color: #ffb400; background: rgba(255, 180, 0, 0.08); transform: translateY(-8px); box-shadow: 0 10px 30px rgba(255, 180, 0, 0.1); }
-        .select-card h3 { font-size: 15px; font-weight: 500; color: #eee; line-height: 1.4; }
+        /* [EXIT ANIMATIONS] */
+        .page-wrapper.exit-up { opacity: 0; transform: translateY(-40px); filter: blur(10px); }
+        .page-wrapper.exit-left { opacity: 0; transform: translateX(-100px); filter: blur(10px); }
 
-        .back-btn { background: rgba(255,255,255,0.05); border: 1px solid #333; color: #aaa; padding: 10px 22px; border-radius: 50px; cursor: pointer; font-size: 12px; margin-bottom: 30px; display: none; transition: 0.3s; }
-        .back-btn:hover { background: #ffb400; color: #000; border-color: #ffb400; }
+        .glass-box { 
+            width: 90%; max-width: 1000px; height: 80vh; 
+            background: rgba(255, 255, 255, 0.02); backdrop-filter: blur(40px); 
+            border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 40px; 
+            padding: 50px; text-align: center; display: flex; flex-direction: column; justify-content: center;
+            position: relative;
+        }
 
-        /* --- MODALS --- */
-        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); backdrop-filter: blur(15px); display: none; justify-content: center; align-items: center; z-index: 10000; }
-        .modal-content { background: #0a0a0a; border: 1px solid #ffb400; width: 90%; max-width: 450px; padding: 40px; border-radius: 25px; text-align: center; box-shadow: 0 0 50px rgba(255, 180, 0, 0.2); }
+        .lang-toggle { position: absolute; top: 30px; right: 40px; background: #111; padding: 5px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.1); display: flex; z-index: 100; }
+        .lang-btn { background: transparent; color: #555; border: none; padding: 5px 15px; border-radius: 50px; cursor: pointer; font-weight: 800; font-size: 11px; transition: 0.3s; }
+        .lang-btn.active { background: var(--primary); color: #000; }
+
+        .back-home { position: absolute; top: 35px; left: 40px; color: var(--primary); text-decoration: none; font-weight: 800; font-size: 11px; letter-spacing: 1px; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; width: 100%; }
+        .card { 
+            background: rgba(255,255,255,0.03); padding: 50px 20px; border-radius: 30px; 
+            border: 1px solid rgba(255,255,255,0.05); text-decoration: none; color: white; 
+            transition: 0.4s ease; 
+        }
+        .card:hover { border-color: var(--primary); transform: scale(1.05); background: rgba(255,180,0,0.05); }
         
-        .download-btn { display: block; width: 100%; padding: 15px; margin-top: 15px; border-radius: 12px; text-decoration: none; font-weight: 700; font-size: 14px; transition: 0.3s; }
-        .btn-si { background: #ffb400; color: #000; }
-        .btn-en { background: #222; color: #fff; border: 1px solid #444; }
-        .download-btn:hover { transform: scale(1.03); }
-        .disabled-btn { background: #111; color: #555; border: 1px dashed #333; cursor: not-allowed; }
+        .logo-top { position: absolute; top: 40px; left: 50%; transform: translateX(-50%); font-weight: 800; font-size: 20px; }
+        .logo-top span { color: var(--primary); }
+   /* [MOBILE-ONLY OPTIMIZATION] */
+        @media (max-width: 768px) {
+            body { 
+                overflow-y: auto; /* මොබයිල් එකේදී scroll කරන්න පුළුවන් වෙනවා */
+                height: auto;
+                min-height: 100vh;
+                padding: 40px 0;
+            }
 
-        /* Admin Input Fields */
-        .admin-input { width: 100%; padding: 12px; margin-top: 10px; border-radius: 8px; border: 1px solid #333; background: #111; color: #fff; font-size: 13px; outline: none; }
-        .admin-input:focus { border-color: #ffb400; }
-        .save-btn { background: #28a745; color: white; border: none; padding: 12px; width: 100%; border-radius: 8px; margin-top: 15px; cursor: pointer; font-weight: bold; }
+            .main-container {
+                width: 92%;
+                height: auto; /* හිර වෙන්නේ නැතුව content එකට අනුව ලොකු වෙනවා */
+                padding: 60px 20px 40px 20px;
+                border-radius: 30px;
+                margin-top: 50px; /* උඩ buttons වලට ඉඩ */
+            }
 
-        /* Cursor Glow */
-        .cursor-glow { width: 400px; height: 400px; background: radial-gradient(circle, rgba(255, 180, 0, 0.08) 0%, transparent 70%); position: fixed; pointer-events: none; z-index: 9999; transform: translate(-50%, -50%); border-radius: 50%; mix-blend-mode: screen; }
-    </style>
+            /* Buttons දෙපැත්තට ලස්සනට සෙට් කරනවා */
+            .auth-nav {
+                top: 20px;
+                left: 15px;
+                gap: 8px;
+            }
+            .lang-toggle {
+                top: 20px;
+                right: 15px;
+            }
+
+            .auth-btn, .lang-btn {
+                padding: 6px 12px;
+                font-size: 10px;
+            }
+
+            /* අකුරු වල ප්‍රමාණය පේජ් එකට මැච් වෙන්න හදනවා */
+            h1 {
+                font-size: 45px;
+                letter-spacing: -2px;
+                line-height: 1;
+                margin-top: 20px;
+            }
+
+            p.tagline {
+                font-size: 14px;
+                margin-bottom: 30px;
+                line-height: 1.6;
+            }
+
+            .btn-main {
+                width: 100%; /* මොබයිල් එකේදී බටන් එක ලොකුවට තියෙද්දී ලස්සනයි */
+                padding: 16px 30px;
+                font-size: 14px;
+            }
+
+            /* යට තියෙන info boxes එක යට එක ලස්සනට පේළියට එනවා */
+            .footer-info {
+                grid-template-columns: 1fr;
+                gap: 25px;
+                text-align: center;
+                margin-top: 30px;
+            }
+
+            .info-item h3 {
+                font-size: 12px;
+            }
+
+            .info-item p {
+                font-size: 11px;
+                max-width: 100%;
+            }
+        }
+ </style>
 </head>
-<body>
+<body onload="initDashboard()">
 
-    <div class="dashboard-container">
-        <aside class="sidebar">
-            <h2>NOVA<span>DOCS</span></h2>
+    <div class="page-wrapper" id="dashWrapper">
+        <div class="glass-box">
+            <div class="logo-top">NOVA<span>DOCS</span></div>
+            <a href="javascript:void(0)" onclick="navToHome()" class="back-home" id="backHome">← HOME</a>
             
-            <div class="lang-switch">
-                <div class="lang-btn active" id="enBtn" onclick="toggleLang('en')">English</div>
-                <div class="lang-btn" id="siBtn" onclick="toggleLang('si')">සිංහල</div>
+            <div class="lang-toggle">
+                <button class="lang-btn" id="btnEn" onclick="changeGlobalLang('en')">EN</button>
+                <button class="lang-btn" id="btnSi" onclick="changeGlobalLang('si')">සිංහල</button>
             </div>
-
-            <div class="admin-switch" id="adminToggle" onclick="toggleAdmin()">
-                <p>⚙️ Owner Upload Mode</p>
-                <span id="adminStatus" style="font-size:10px; color:#888;">OFF</span>
-            </div>
-
-            <div class="nav-item active" id="alNav" onclick="changeCategory('AL')">📚 A/L Past Papers</div>
-            <div class="nav-item" id="olNav" onclick="changeCategory('OL')">📖 O/L Past Papers</div>
-        </aside>
-        
-        <main class="main">
-            <div class="content-wrap" id="viewArea">
-                <button class="back-btn" id="backBtn" onclick="goBack()">← Back</button>
-                <div class="breadcrumb" id="breadcrumb">ARCHIVE > SELECT STREAM</div>
-                <h1 id="mainTitle">Select A/L <span style="color:#ffb400;">Stream</span></h1>
-                <div class="selection-grid" id="gridArea"></div>
-            </div>
-        </main>
-    </div>
-
-    <div class="modal" id="downloadModal">
-        <div class="modal-content">
-            <h2 id="dlTitle" style="color:#ffb400; margin-bottom: 5px;">Paper Name</h2>
-            <p style="color:#666; font-size:12px; margin-bottom: 20px;">Select Medium</p>
-            <a href="#" id="btnDlSi" target="_blank" class="download-btn btn-si">DOWNLOAD (SINHALA)</a>
-            <a href="#" id="btnDlEn" target="_blank" class="download-btn btn-en">DOWNLOAD (ENGLISH)</a>
-            <p onclick="closeModal('downloadModal')" style="margin-top:20px; cursor:pointer; font-size:12px; color:#555;">Close</p>
-        </div>
-    </div>
-
-    <div class="modal" id="uploadModal">
-        <div class="modal-content" style="border-color: #ff6b6b;">
-            <h2 id="upTitle" style="color:#ff6b6b; margin-bottom: 10px;">Upload Links</h2>
-            <p style="color:#888; font-size:12px; margin-bottom: 15px;">Paste your Google Drive/Mediafire links here</p>
             
-            <input type="text" id="upSiLink" class="admin-input" placeholder="Paste Sinhala Medium Link...">
-            <input type="text" id="upEnLink" class="admin-input" placeholder="Paste English Medium Link...">
-            
-            <button class="save-btn" onclick="saveLinks()">Save Links</button>
-            <p onclick="closeModal('uploadModal')" style="margin-top:20px; cursor:pointer; font-size:12px; color:#555;">Cancel</p>
+            <div class="grid">
+                <a href="javascript:void(0)" onclick="navToPage('al.html')" class="card"><h3 id="cardAl">📚 A/L Papers</h3></a>
+                <a href="javascript:void(0)" onclick="navToPage('ol.html')" class="card"><h3 id="cardOl">📖 O/L Papers</h3></a>
+                <a href="javascript:void(0)" onclick="navToPage('notes.html')" class="card"><h3 id="cardNotes">📝 Study Notes</h3></a>
+            </div>
         </div>
     </div>
 
     <script>
-        // --- STATE MANAGEMENT ---
-        let lang = 'en';
-        let category = 'AL';
-        let step = 'main';
-        let activeGroup = '';
-        let isAdmin = false;
-        let currentPaperId = '';
-
-        // --- DATABASE SIMULATION (LocalStorage) ---
-        // මේකෙන් ඔයා දාන ලින්ක් බ්‍රවුසරයේ සේව් වෙනවා
-        let paperDatabase = JSON.parse(localStorage.getItem('novaDocsDB')) || {};
-
-        // --- DICTIONARY ---
-        const dict = {
-            en: {
-                alNav: "📚 A/L Past Papers", olNav: "📖 O/L Past Papers", back: "← Back",
-                titleAL: "Select A/L Stream", titleOL: "Select O/L Subject", archive: "Archive for",
-                grp1: "📂 1st Subject Group", grp2: "📂 2nd Subject Group", grp3: "📂 3rd Subject Group",
-                streams: { "Maths": "Physical Science (Maths)", "Bio": "Biological Science (Bio)", "Commerce": "Commerce", "Tech": "Technology", "Art": "Art" },
-                subjects: {
-                    "Mathematics": "Mathematics", "Science": "Science", "Sinhala": "Sinhala Language", "English": "English Language", "History": "History", "Buddhism": "Buddhism",
-                    "Combined Maths": "Combined Maths", "Physics": "Physics", "Chemistry": "Chemistry", "Biology": "Biology", "Agri": "Agriculture",
-                    "Accounting": "Accounting", "Business": "Business Studies", "Economics": "Economics",
-                    "SFT": "Science for Tech", "ET": "Engineering Tech", "BST": "Bio Systems Tech", "ICT": "ICT",
-                    "Logic": "Logic", "Geography": "Geography", "Civic": "Civic Education", "Entrepreneurship": "Entrepreneurship",
-                    "German": "German", "Hindi": "Hindi", "Japanese": "Japanese", "Korean": "Korean",
-                    "OMusic": "Oriental Music", "WMusic": "Western Music", "ArtSub": "Art", "Dancing": "Dancing", "SLit": "Sinhala Lit", "ELit": "English Lit", "Drama": "Drama & Theatre",
-                    "Craft": "Arts & Craft", "Health": "Health & Physical Ed", "HomeSc": "Home Science", "Media": "Media Studies"
-                }
-            },
-            si: {
-                alNav: "📚 උසස් පෙළ (A/L)", olNav: "📖 සාමාන්‍ය පෙළ (O/L)", back: "← ආපසු",
-                titleAL: "විෂය ධාරාව තෝරන්න", titleOL: "විෂය තෝරන්න", archive: "ප්‍රශ්න පත්‍ර එකතුව:",
-                grp1: "📂 1 වන විෂය කාණ්ඩය", grp2: "📂 2 වන විෂය කාණ්ඩය", grp3: "📂 3 වන විෂය කාණ්ඩය",
-                streams: { "Maths": "ගණිත අංශය", "Bio": "ජීව විද්‍යා අංශය", "Commerce": "වාණිජ අංශය", "Tech": "තාක්ෂණවේදය", "Art": "කලා අංශය" },
-                subjects: {
-                    "Mathematics": "ගණිතය", "Science": "විද්‍යාව", "Sinhala": "සිංහල භාෂාව", "English": "ඉංග්‍රීසි භාෂාව", "History": "ඉතිහාසය", "Buddhism": "බුද්ධ ධර්මය",
-                    "Combined Maths": "සංයුක්ත ගණිතය", "Physics": "භෞතික විද්‍යාව", "Chemistry": "රසායන විද්‍යාව", "Biology": "ජීව විද්‍යාව", "Agri": "කෘෂි විද්‍යාව",
-                    "Accounting": "ගිණුම්කරණය", "Business": "ව්‍යාපාර අධ්‍යයනය", "Economics": "ආර්ථික විද්‍යාව",
-                    "SFT": "තාක්ෂණවේදය සඳහා විද්‍යාව", "ET": "ඉංජිනේරු තාක්ෂණවේදය", "BST": "ජෛව පද්ධති තාක්ෂණවේදය", "ICT": "තොරතුරු තාක්ෂණය",
-                    "Logic": "තර්ක ශාස්ත්‍රය", "Geography": "භූගෝල විද්‍යාව", "Civic": "පුරවැසි අධ්‍යාපනය", "Entrepreneurship": "ව්‍යවසායකත්ව අධ්‍යයනය",
-                    "German": "ජර්මන්", "Hindi": "හින්දි", "Japanese": "ජපන්", "Korean": "කොරියානු",
-                    "OMusic": "පෙරදිග සංගීතය", "WMusic": "අපරදිග සංගීතය", "ArtSub": "චිත්‍ර කලාව", "Dancing": "නර්තනය", "SLit": "සිංහල සාහිත්‍යය", "ELit": "ඉංග්‍රීසි සාහිත්‍යය", "Drama": "නාට්‍ය හා රංග කලාව",
-                    "Craft": "කලා හා ශිල්ප", "Health": "සෞඛ්‍ය හා ශාරීරික අධ්‍යාපනය", "HomeSc": "ගෘහ විද්‍යාව", "Media": "මාධ්‍ය අධ්‍යයනය"
-                }
-            }
-        };
-
-        // --- CORE LOGIC ---
-        function toggleLang(l) { lang = l; document.getElementById('enBtn').classList.toggle('active', l === 'en'); document.getElementById('siBtn').classList.toggle('active', l === 'si'); updateUI(); }
-        
-        function toggleAdmin() {
-            isAdmin = !isAdmin;
-            const toggle = document.getElementById('adminToggle');
-            const status = document.getElementById('adminStatus');
-            toggle.classList.toggle('active', isAdmin);
-            status.innerText = isAdmin ? "ON" : "OFF";
-            status.style.color = isAdmin ? "#ff6b6b" : "#888";
+        function changeGlobalLang(l) {
+            localStorage.setItem('selectedLang', l);
+            applyGlobalLang();
         }
 
-        function updateUI() {
-            document.getElementById('alNav').innerText = dict[lang].alNav;
-            document.getElementById('olNav').innerText = dict[lang].olNav;
-            document.getElementById('backBtn').innerText = dict[lang].back;
-            if(step === 'main') changeCategory(category);
-            else if(step === 'olGroup') showOLGroup(activeGroup);
-            else if(step === 'alSub') showALSubjects(activeGroup);
-            else if(step === 'years') showYears(activeGroup);
+        function applyGlobalLang() {
+            const l = localStorage.getItem('selectedLang') || 'en';
+            document.getElementById('btnEn').classList.toggle('active', l === 'en');
+            document.getElementById('btnSi').classList.toggle('active', l === 'si');
+            const content = {
+                en: { al: '📚 A/L Papers', ol: '📖 O/L Papers', notes: '📝 Study Notes', home: '← HOME' },
+                si: { al: '📚 උසස් පෙළ', ol: '📖 සාමාන්්‍ය පෙළ', notes: '📝 පාඩම් සටහන්', home: '← මුල් පිටුවට' }
+            };
+            document.getElementById('cardAl').innerText = content[l].al;
+            document.getElementById('cardOl').innerText = content[l].ol;
+            document.getElementById('cardNotes').innerText = content[l].notes;
+            document.getElementById('backHome').innerText = content[l].home;
         }
 
-        function animate() { let v = document.getElementById('viewArea'); v.style.animation = 'none'; v.offsetHeight; v.style.animation = null; }
-
-        function changeCategory(cat) {
-            category = cat; step = 'main'; animate();
-            document.getElementById('alNav').classList.toggle('active', cat === 'AL');
-            document.getElementById('olNav').classList.toggle('active', cat === 'OL');
-            document.getElementById('backBtn').style.display = 'none';
-            document.getElementById('mainTitle').innerHTML = (cat === 'AL' ? dict[lang].titleAL : dict[lang].titleOL);
-
-            let grid = document.getElementById('gridArea');
-            if(cat === 'AL') {
-                grid.innerHTML = `
-                    <div class="select-card" onclick="showALSubjects('Maths')"><h3>${dict[lang].streams.Maths}</h3></div>
-                    <div class="select-card" onclick="showALSubjects('Bio')"><h3>${dict[lang].streams.Bio}</h3></div>
-                    <div class="select-card" onclick="showALSubjects('Commerce')"><h3>${dict[lang].streams.Commerce}</h3></div>
-                    <div class="select-card" onclick="showALSubjects('Tech')"><h3>${dict[lang].streams.Tech}</h3></div>
-                    <div class="select-card" onclick="showALSubjects('Art')"><h3>${dict[lang].streams.Art}</h3></div>`;
-            } else {
-                grid.innerHTML = `
-                    ${card('Mathematics')} ${card('Science')} ${card('Sinhala')} ${card('English')} ${card('History')} ${card('Buddhism')}
-                    <div class="select-card" onclick="showOLGroup('Grp1')"><h3>${dict[lang].grp1}</h3></div>
-                    <div class="select-card" onclick="showOLGroup('Grp2')"><h3>${dict[lang].grp2}</h3></div>
-                    <div class="select-card" onclick="showOLGroup('Grp3')"><h3>${dict[lang].grp3}</h3></div>`;
-            }
+        // Home ekata yaddi index ekata match wenna Exit Up wenawa
+        function navToHome() {
+            document.getElementById('dashWrapper').classList.add('exit-up');
+            setTimeout(() => { window.location.href = 'index.html'; }, 600);
         }
 
-        function card(id) { return `<div class="select-card" onclick="showYears('${id}')"><h3>${dict[lang].subjects[id]}</h3></div>`; }
-
-        function showOLGroup(grp) {
-            step = 'olGroup'; activeGroup = grp; animate(); document.getElementById('backBtn').style.display = 'block';
-            let grid = document.getElementById('gridArea');
-            if(grp === 'Grp1') grid.innerHTML = card('Business') + card('Geography') + card('Civic') + card('Entrepreneurship') + card('German') + card('Hindi') + card('Japanese') + card('Korean');
-            else if(grp === 'Grp2') grid.innerHTML = card('OMusic') + card('WMusic') + card('ArtSub') + card('Dancing') + card('SLit') + card('ELit') + card('Drama');
-            else if(grp === 'Grp3') grid.innerHTML = card('ICT') + card('Agri') + card('Craft') + card('Health') + card('HomeSc') + card('Media');
+        // AL/OL walata yaddi Slide Left wenawa
+        function navToPage(url) {
+            document.getElementById('dashWrapper').classList.add('exit-left');
+            setTimeout(() => { window.location.href = url; }, 600);
         }
 
-        function showALSubjects(stream) {
-            step = 'alSub'; activeGroup = stream; animate(); document.getElementById('backBtn').style.display = 'block';
-            let grid = document.getElementById('gridArea');
-            if(stream === 'Maths') grid.innerHTML = card('Combined Maths') + card('Physics') + card('Chemistry') + card('ICT');
-            else if(stream === 'Bio') grid.innerHTML = card('Biology') + card('Chemistry') + card('Physics') + card('Agri');
-            else if(stream === 'Commerce') grid.innerHTML = card('Accounting') + card('Business') + card('Economics') + card('ICT');
-            else if(stream === 'Tech') grid.innerHTML = card('SFT') + card('ET') + card('BST') + card('ICT');
-            else if(stream === 'Art') grid.innerHTML = card('Sinhala') + card('Geography') + card('Logic') + card('History');
-        }
-
-        function showYears(id) {
-            step = 'years'; activeGroup = id; animate();
-            document.getElementById('backBtn').style.display = 'block';
-            document.getElementById('mainTitle').innerHTML = `<span style="font-size:18px; color:#777; display:block;">${dict[lang].archive}</span> ${dict[lang].subjects[id]}`;
+        function initDashboard() {
+            applyGlobalLang();
             
-            let html = "";
-            for(let y=2024; y>=2010; y--) {
-                let paperKey = `${id}_${y}_${category}`;
-                // Admin mode එකේදී රතු පාටින් පෙන්නනවා
-                let adminStyle = isAdmin ? "border-color: #ff6b6b;" : "";
-                html += `<div class="select-card" style="${adminStyle}" onclick="handlePaperClick('${paperKey}', '${dict[lang].subjects[id]} ${y}')"><h3>${y}</h3></div>`;
-            }
-            document.getElementById('gridArea').innerHTML = html;
-        }
-
-        function goBack() {
-            if(step === 'years') (category === 'AL' ? showALSubjects(activeGroup) : (['Grp1','Grp2','Grp3'].includes(activeGroup) ? showOLGroup(activeGroup) : changeCategory('OL')));
-            else changeCategory(category);
-        }
-
-        // --- UPLOAD / DOWNLOAD LOGIC ---
-        function handlePaperClick(key, title) {
-            currentPaperId = key;
-            if(isAdmin) {
-                document.getElementById('upTitle').innerText = title;
-                // කලින් සේව් කරපු ඒවා තියෙනවද බලන්න
-                let existing = paperDatabase[key] || { si: '', en: '' };
-                document.getElementById('upSiLink').value = existing.si;
-                document.getElementById('upEnLink').value = existing.en;
-                document.getElementById('uploadModal').style.display = 'flex';
-            } else {
-                document.getElementById('dlTitle').innerText = title;
-                let data = paperDatabase[key] || { si: '', en: '' };
-                
-                setupDownloadBtn('btnDlSi', data.si, lang === 'en' ? 'DOWNLOAD (SINHALA)' : 'සිංහල මාධ්‍යය');
-                setupDownloadBtn('btnDlEn', data.en, lang === 'en' ? 'DOWNLOAD (ENGLISH)' : 'ඉංග්‍රීසි මාධ්‍යය');
-                
-                document.getElementById('downloadModal').style.display = 'flex';
-            }
-        }
-
-        function setupDownloadBtn(btnId, link, text) {
-            let btn = document.getElementById(btnId);
-            if(link) {
-                btn.href = link;
-                btn.className = btnId === 'btnDlSi' ? 'download-btn btn-si' : 'download-btn btn-en';
-                btn.innerText = text;
-                btn.removeAttribute('disabled');
-            } else {
-                btn.removeAttribute('href');
-                btn.className = 'download-btn disabled-btn';
-                btn.innerText = "NOT UPLOADED YET";
-            }
-        }
-
-        function saveLinks() {
-            let si = document.getElementById('upSiLink').value;
-            let en = document.getElementById('upEnLink').value;
-            paperDatabase[currentPaperId] = { si: si, en: en };
-            localStorage.setItem('novaDocsDB', JSON.stringify(paperDatabase)); // Save to Browser
+            // Check kohenda awe kiyala (Optionally can use document.referrer)
+            // Default eka Slide Up (Index eke idan ena nisa)
+            const wrapper = document.getElementById('dashWrapper');
+            wrapper.classList.add('from-bottom'); 
             
-            let btn = document.querySelector('.save-btn');
-            btn.innerText = "Saved Successfully!";
-            btn.style.background = "#ffb400"; btn.style.color = "#000";
             setTimeout(() => {
-                btn.innerText = "Save Links"; btn.style.background = "#28a745"; btn.style.color = "#fff";
-                closeModal('uploadModal');
-            }, 1000);
+                wrapper.classList.add('visible');
+            }, 50);
         }
-
-        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-
-        // Cursor Glow
-        const glow = document.createElement('div'); glow.className = 'cursor-glow'; document.body.appendChild(glow);
-        document.addEventListener('mousemove', (e) => { glow.style.left = e.clientX + 'px'; glow.style.top = e.clientY + 'px'; });
-
-        window.onload = () => changeCategory('AL');
     </script>
 </body>
 </html>
